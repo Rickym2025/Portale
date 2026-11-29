@@ -15,6 +15,23 @@ function resolveDemoLink(item) {
         .replace(/_+/g, '_')
         .replace(/^_|_$/g, '');
 
+    // 📺 FF Radio TV (Canale Smart TV White-Label)
+    if (item.portal_type === 'radio_tv') {
+        if (item.content_url && item.content_url.includes('radio.rmstudio.app')) {
+            return item.content_url;
+        }
+        const tvSlug = (item.client_name || 'damare').toLowerCase().replace(/[^a-z0-9_-]/g, '').replace(/-+/g, '-');
+        return `https://radio.rmstudio.app/tv?locale=${tvSlug}&autostart=1`;
+    }
+
+    // 📢 FF Radio Spot (Network H24)
+    if (item.portal_type === 'radio_spot') {
+        if (item.content_url && item.content_url.includes('radio.rmstudio.app')) {
+            return item.content_url;
+        }
+        return 'https://radio.rmstudio.app/ascolta';
+    }
+
     // 0. 🎓 SuperProf (Pannello Didattica & Correzione Docenti)
     if (item.portal_type === 'superprof') {
         if (item.content_url && item.content_url.includes('superprof.rmstudio.app')) {
@@ -78,13 +95,19 @@ function resolveDemoLink(item) {
 
     // 8. Dentis, Lexis, Elena e Vittoria (Configurazione Studio / Locale su Hetzner)
     if (['dentis', 'lexis', 'elena', 'vittoria'].includes(item.portal_type) && item.content_url && item.content_url.includes('dentis-app.rmstudio.app')) {
+        if (item.portal_type === 'elena' && item.content_url.includes('/config.html')) {
+            return item.content_url.replace('/config.html', '/elena-config.html');
+        }
+        if (item.portal_type === 'vittoria' && item.content_url.includes('/config.html')) {
+            return item.content_url.replace('/config.html', '/vittoria-config.html');
+        }
         return item.content_url;
     }
     if (item.portal_type === 'elena') {
-        return `https://dentis-app.rmstudio.app/config.html?studio_id=${slug}`;
+        return `https://dentis-app.rmstudio.app/elena-config.html?studio_id=${slug}`;
     }
     if (item.portal_type === 'vittoria') {
-        return `https://dentis-app.rmstudio.app/lexis-config.html?studio_id=${slug}`;
+        return `https://dentis-app.rmstudio.app/vittoria-config.html?studio_id=${slug}`;
     }
 
     // 9. Forma & Materia
@@ -128,6 +151,16 @@ function generateWhatsAppCopy(item) {
     const name = item.client_name || 'Gentile Professionista';
     const title = item.title || 'Progetto';
     const link = resolveDemoLink(item);
+
+    // 📺 FF Radio TV (Smart TV White-Label nei Locali)
+    if (item.portal_type === 'radio_tv') {
+        return `Buongiorno Direzione di ${name}! Ho preparato un'anteprima dal vivo di **FF Radio TV** personalizzata per il vostro locale: trasforma qualsiasi Smart TV in un canale con il vostro logo, meteo, card promozionali delle vostre offerte e musica in modalità **100% Zero Costi SIAE/SCF**:\n\n👉 ${link}\n\nSi apre subito dal telefono o dal browser della TV senza acquistare decoder. Dategli un'occhiata, resto a disposizione!`;
+    }
+
+    // 📢 FF Radio Spot (Network H24)
+    if (item.portal_type === 'radio_spot') {
+        return `Buongiorno ${name}! Per dare visibilità continua alla vostra attività, possiamo mandare in onda il vostro spot audio H24 su **FF Radio Live** con banner grafico e QR Code in diretta su YouTube, app radio (TuneIn, Streema, myTuner) e sulle Smart TV dei locali partner:\n\n👉 ${link}\n\nSe desidera valutare una campagna prova senza vincoli, resto a Sua completa disposizione!`;
+    }
 
     // 🎓 SuperProf (AI Didattica & Correzione Compiti per Docenti)
     if (item.portal_type === 'superprof') {
@@ -225,8 +258,16 @@ function generateEmailCopy(item) {
 
     let text = "";
 
+    // 📺 FF Radio TV (Smart TV White-Label nei Locali)
+    if (item.portal_type === 'radio_tv') {
+        text = `OGGETTO: Canale Smart TV personalizzato e musica a Zero Costi SIAE/SCF per ${name}\n\nGentile Direzione di ${name},\n\nLe scrivo da RM Studio (Ferrara / Rovigo): abbiamo predisposto un'anteprima interattiva di **FF Radio TV**, il canale Smart TV White-Label pensato per bar, ristoranti, sale d'attesa e palestre.\n\nPuò visualizzare subito la simulazione personalizzata direttamente dal Suo PC, smartphone o dal browser della TV:\n👉 ${link}\n\nCosa offre alla Sua attività:\n- **Brandizzazione totale a schermo:** compare il logo del Suo locale, meteo locale in tempo reale e card promozionali dedicate alle Sue offerte o al menu QR;\n- **Modalità 100% Zero Costi SIAE / SCF:** flusso musicale d'atmosfera certificato royalty-free per azzerare i canoni sui diritti musicali (oppure palinsesto musicale completo a scelta);\n- **Zero decoder o hardware proprietario:** si avvia su qualsiasi Smart TV recente o Amazon Fire Stick con un solo clic.\n\nResto a Sua completa disposizione per personalizzare loghi, colori e offerte promozionali del Suo locale.\n\nUn cordiale saluto,\nRiccardo Modena\nRM Studio • Tecnologie Digitali per Locali\nTel / WhatsApp: ${MY_PHONE_DISPLAY}`;
+    }
+    // 📢 FF Radio Spot (Campagna Spot Network H24)
+    else if (item.portal_type === 'radio_spot') {
+        text = `OGGETTO: Campagna promozionale audio e video H24 su Network Radio & Smart TV - ${name}\n\nGentile Direzione di ${name},\n\nLe scrivo da RM Studio / FF Radio Live in merito alle nostre campagne di visibilità locale multicanale.\n\nAbbiamo strutturato un piano di rotazione spot H24 che unisce la diffusione audio radiofonica alla visibilità grafica su schermo:\n- **Spot audio professionale in rotazione H24** sul palinsesto ufficiale di FF Radio Live;\n- **Banner grafico e QR Code in diretta** durante il passaggio dello spot su YouTube e sugli schermi Smart TV dei locali partner;\n- **Distribuzione internazionale** simultanea su TuneIn, Streema, myTuner, radio.net e player web.\n\nPuò ascoltare e vedere in azione il nostro network direttamente da qui:\n👉 ${link}\n\nResto volentieri a disposizione per inviarLe un estratto dei passaggi disponibili o realizzare una bozza audio dimostrativa per ${name}.\n\nUn cordiale saluto,\nRiccardo Modena\nRM Studio • FF Radio Network\nTel / WhatsApp: ${MY_PHONE_DISPLAY}`;
+    }
     // 🎓 SuperProf (AI Didattica & Produttività Docenti)
-    if (item.portal_type === 'superprof') {
+    else if (item.portal_type === 'superprof') {
         text = `OGGETTO: Semplificazione burocratica didattica, verifiche anti-copia e correzione compiti - ${name}\n\nGentile ${name},\n\nLe scrivo da RM Studio (Ferrara / Rovigo): sviluppiamo soluzioni software dedicate all'automazione e all'abbattimento del carico burocratico per i docenti e gli istituti scolastici italiani.\n\nSappiamo bene quante ore extrascolastiche richiedano la stesura dei documenti per l'inclusione, la preparazione di verifiche differenziate per evitare la copiatura tra banchi e la correzione manuale di decine di compiti cartacei.\n\nAbbiamo sviluppato **SuperProf**, l'ecosistema neurale progettato specificamente per le esigenze dei docenti:\n\n- **PDP & PEI Wizard (Legge 170/2010):** genera in 60 secondi bozze conformi di Piani Didattici Personalizzati partendo dalla diagnosi clinica (DSA/BES), con strumenti compensativi e misure dispensative coerenti pronte da stampare in Word (.doc);\n- **Snap-to-Grade (Vision OCR):** consente di scattare una foto alla verifica a penna o a crocette dal proprio smartphone e ottenere in 3 secondi il calcolo del voto in decimi, l'analisi degli errori riga per riga e il giudizio sintetico pronto per il registro elettronico (Spaggiari e ClasseViva);\n- **Verifiche Parametriche Anti-Copia:** genera verifiche con la medesima difficoltà concettuale ma con dati numerici, formule o tracce sfalsate per Fila A e Fila B, con versione guidata facilitata per studenti DSA (Fila C);\n- **Discipline Specialistiche:** include i moduli per la lingua inglese con dialoghi graduati e pronuncia vocale madrelingua, disegno tecnico con perizia ottica sugli allineamenti e versioni inedite di latino classico introvabili online;\n- **Nessun software da installare:** la piattaforma opera al 100% online da qualsiasi PC, tablet o smartphone con accesso riservato.\n\nPuò accedere al Suo ambiente riservato e verificare il funzionamento da questo link:\n👉 ${link}\n\nResto a Sua completa disposizione per qualsiasi confronto o per attivare una prova con crediti didattici gratuiti per Lei o per il Suo dipartimento.\n\nUn cordiale saluto,\nRiccardo Modena\nRM Studio • Tecnologie per la Scuola & Didattica\nTel / WhatsApp: ${MY_PHONE_DISPLAY}`;
     }
     // 🎵 FF Edizioni (Squadre di Calcio & Inni Ufficiali)
@@ -284,7 +325,7 @@ function generateEmailCopy(item) {
     }
     // ⚖️ Lexis AI
     else if (item.portal_type === 'lexis') {
-        text = `OGGETTO: Reperibilità qualificata e filtro prime consulenze per ${name}\n\nGentile Avvocato / Direzione di ${name},\n\nLe scrivo dallo studio software RM Studio (Ferrara/Rovigo). Conosciamo bene quanto gli impegni in udienza e le riunioni rendano complessa la costante reperibilità telefonica dello studio legale, con il rischio che nuove richieste di patrocinio o consulenze rimangano senza riscontro.\n\nAbbiamo sviluppato **Lexis AI** ("Chiara"), una segreteria vocale avanzata calibrata sulle esigenze dell'avvocatura:\n\n- **Registro rigorosamente formale ("del Lei"):** tutela dell'immagine e del prestigio dello studio con massima riservatezza (GDPR);\n- **Filtro delle richieste e prime consulenze:** raccoglie i dettagli del caso, verifica le disponibilità e notifica immediatamente il professionista via email con trascrizione e sintesi;\n- **Attivazione senza modifiche di linea:** funziona tramite una semplice deviazione di chiamata attiva solo su occupato o fuori orario.\n\nPuò verificare il funzionamento ed effettuare una prova dal link. Cordiali saluti.`;
+        text = `OGGETTO: Reperibilità qualificata e filtro prime consulenze per ${name}\n\nGentile Avvocato / Direzione di ${name},\n\nLe scrivo dallo studio software RM Studio (Ferrara/Rovigo). Conosciamo bene quanto gli impegni in udienza e le riunioni rendano complessa la costante reperibilità telefonica dello studio legale, con il rischio che nuove richieste di patrocinio o consulenze rimangano senza riscontro.\n\nAbbiamo sviluppato **Lexis AI** ("Chiara"), una segreteria vocale avanzata calibrata sulle esigenze dell'avvocatura:\n\n- **Registro rigorosamente formale ("del Lei"):** tutela dell'immagine e del prestigio dello studio con massima riservatezza (GDPR);\n- **Filtro delle richieste e prime consulenze:** raccoglie i dettagli del caso, verifica le disponibilità e notifica immediatamente il professionista via email con trascrizione e sintesi;\n- **Attivazione senza modifiche di linea:** funziona tramite una semplice deviazione di chiamata attiva solo su occupato o fuori orario.\n\nPuò verificare il funzionamento ed effettuare una prova dal link:\n👉 ${link}\n\nCordiali saluti,\nRiccardo Modena\nRM Studio • LegalTech & Automazioni\nTel / WhatsApp: ${MY_PHONE_DISPLAY}`;
     }
     // 🍷 Smart Experience
     else if (item.portal_type === 'experience') {
