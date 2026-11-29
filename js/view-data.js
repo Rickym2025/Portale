@@ -1,4 +1,4 @@
-// js/view-data.js - Modulo Dati, Risoluzione URL 23 SaaS & Voice, Matrice Settoriale & Offerte Neuromarketing
+// js/view-data.js - Modulo Dati, Risoluzione URL 26 SaaS, Radio & Voice, Matrice Settoriale & Offerte Neuromarketing
 
 // 🎯 MATRICE DEI 3 FORMAT CURATI PER SETTORE (SITEENGINE)
 window.SECTOR_TRIO_TEMPLATES = {
@@ -39,27 +39,18 @@ window.detectSectorGroup = function(data) {
     if (!data) return 'default';
     const textToScan = `${data.client_name || ''} ${data.title || ''} ${data.notes || ''} ${data.content_url || ''}`.toLowerCase();
 
-    // 1. Odontoiatria, Chirurgia & Medicina Specialistica
     if (textToScan.includes('dentist') || textToScan.includes('odontoiatr') || textToScan.includes('chirurg') || textToScan.includes('sanadent')) {
         return 'medicina';
     }
-
-    // 2. Architettura, Progettazione, Interior & Design
     if (textToScan.includes('arch') || textToScan.includes('design') || textToScan.includes('interior') || textToScan.includes('geometr') || textToScan.includes('arredo') || textToScan.includes('arillotta')) {
         return 'architettura';
     }
-
-    // 3. Studi Legali, Avvocati, Commercialisti & Notai
     if (textToScan.includes('avvocat') || textToScan.includes('legale') || textToScan.includes('studio leg') || textToScan.includes('notaio') || textToScan.includes('commercialist') || textToScan.includes('tributar')) {
         return 'legale';
     }
-
-    // 4. Vigilanza, Sicurezza & Cantieri
     if (textToScan.includes('vigilanza') || textToScan.includes('sicurezza') || textToScan.includes('cantiere') || textToScan.includes('guardi')) {
         return 'sicurezza';
     }
-
-    // 5. Psicologia, Psicoterapia, Terapie & Dottori/Dottoresse
     if (textToScan.includes('psicolog') || textToScan.includes('terap') || textToScan.includes('counsel') || textToScan.includes('mente') || textToScan.includes('dott') || textToScan.includes('dr.')) {
         return 'psicologia';
     }
@@ -67,25 +58,28 @@ window.detectSectorGroup = function(data) {
     return 'default';
 };
 
-// 🔗 RISOLUZIONE UNIVERSALE LINK DEMO PER TUTTI I 23 SAAS E MODULI VOCALI
+// 🔗 RISOLUZIONE UNIVERSALE LINK DEMO PER TUTTI I 26 SAAS, RADIO E MODULI VOCALI
 window.resolveLiveDemoUrl = function(data) {
     if (!data) return "https://rmstudio.app";
     const type = data.portal_type || 'html';
     const name = data.client_name || 'demo';
     const slug = name.toLowerCase().replace(/[^a-z0-9]/g, '_').replace(/_+/g, '_').replace(/^_|_$/g, '');
+    const tvSlug = name.toLowerCase().replace(/[^a-z0-9_-]/g, '').replace(/-+/g, '-');
 
     if (data.content_url && data.content_url.startsWith('http') && !data.content_url.includes('view?id=') && !data.content_url.includes('view.html')) {
-        // 🛡️ Paracadute: se è Elena o Vittoria ma il link nel DB era config.html, lo instrada alla pagina corretta
-        if (data.portal_type === 'elena' && data.content_url.includes('/config.html')) {
+        if (data.portal_type === 'elena' && itemHasWrongConfig(data.content_url)) {
             return data.content_url.replace('/config.html', '/elena-config.html');
         }
-        if (data.portal_type === 'vittoria' && data.content_url.includes('/config.html')) {
+        if (data.portal_type === 'vittoria' && itemHasWrongConfig(data.content_url)) {
             return data.content_url.replace('/config.html', '/vittoria-config.html');
         }
         return data.content_url;
     }
 
     const map = {
+        radio_tv: `https://radio.rmstudio.app/tv?locale=${tvSlug || 'damare'}&autostart=1`,
+        radio_spot: `https://radio.rmstudio.app/ascolta`,
+        superprof: `https://superprof.rmstudio.app`,
         concierge: `https://concierge24.rmstudio.app/chat?struttura_id=${slug}`,
         elena: `https://dentis-app.rmstudio.app/elena-config.html?studio_id=${slug}`,
         vittoria: `https://dentis-app.rmstudio.app/vittoria-config.html?studio_id=${slug}`,
@@ -108,15 +102,22 @@ window.resolveLiveDemoUrl = function(data) {
         hometour: `https://hometour.rmstudio.app`,
         drivemotion: `https://drivemotion.rmstudio.app`,
         vision: `https://vision.rmstudio.app`,
-        ff_edizioni: `https://ff-edizioni.rmstudio.app`,
-        ff: `https://ff-edizioni.rmstudio.app`
+        ff_edizioni: `https://ff.rmstudio.app`,
+        ff: `https://ff.rmstudio.app`
     };
 
     return map[type] || `https://sitengine.rmstudio.app/${slug.replace(/_/g, '-')}`;
 };
 
-// 📋 METADATI ICONE E SCHEDE PREVIEW PER TUTTI I 23 SAAS E MODULI VOCALI
+function itemHasWrongConfig(url) {
+    return typeof url === 'string' && url.includes('/config.html');
+}
+
+// 📋 METADATI ICONE E SCHEDE PREVIEW PER TUTTI I 26 SAAS, RADIO E MODULI VOCALI
 window.SAAS_APP_PROFILES = {
+    radio_tv: { icon: "fa-tv text-amber-400", title: "FF Radio TV • Canale Smart TV White-Label", desc: "Canale TV/Radio personalizzato per il tuo locale con logo, meteo, promo e musica Zero Costi SIAE/SCF." },
+    radio_spot: { icon: "fa-bullhorn text-cyan-400", title: "FF Radio Live • Campagna Spot H24", desc: "Spot audio professionale in rotazione H24 con banner grafico e QR Code sul network web e Smart TV." },
+    superprof: { icon: "fa-graduation-cap text-indigo-400", title: "SuperProf • AI Didattica & Inclusione", desc: "Generatore PDP/PEI L. 170/2010 in 60s, verifiche anti-copia Fila A/B/C e correzione Snap-to-Grade." },
     concierge: { icon: "fa-hotel text-orange-400", title: "Concierge24 • Giulia Voice Assistant", desc: "Assistente vocale AI H24 e concierge turistico multilingua per hotel e B&B." },
     dentis: { icon: "fa-tooth text-cyan-400", title: "Dentis AI • Serena Voice Receptionist", desc: "Centralino vocale H24 e triage delle urgenze odontoiatriche su linea dedicata." },
     lexis: { icon: "fa-scale-balanced text-yellow-400", title: "Lexis AI • Chiara Voice Assistant", desc: "Segreteria telefonica formale con trascrizione e sintesi automatica delle prime consulenze." },
@@ -140,12 +141,71 @@ window.SAAS_APP_PROFILES = {
     drivemotion: { icon: "fa-car text-cyan-300", title: "DriveMotion • Video Automotive", desc: "Video commerciali cinematografici con sostituzione automatica dello sfondo piazzale." },
     vision: { icon: "fa-video text-pink-400", title: "Vision UGC • Influencer Virtuali", desc: "Generazione video promozionali con testimonial iper-realistici per campagne social." },
     ff_edizioni: { icon: "fa-music text-purple-400", title: "FF Edizioni • Servizi Musicali SIAE", desc: "Brani musicali e jingle promozionali composti su misura con il Maestro Fausto Fusetti." },
+    ff: { icon: "fa-music text-purple-400", title: "FF Edizioni • Servizi Musicali SIAE", desc: "Brani musicali e jingle promozionali composti su misura con il Maestro Fausto Fusetti." },
     nexus: { icon: "fa-robot text-cyan-400", title: "NexusAI • Shadow-Proxy Sales Overlay", desc: "Assistente virtuale iniettato direttamente sul sito web del cliente." }
 };
 
-// 🎁 DIZIONARIO DETTAGLI OFFERTA POLIMORFICO PER TUTTI I SAAS E MODULI VOCALI
+// 🎁 DIZIONARIO DETTAGLI OFFERTA POLIMORFICO PER TUTTI I SAAS, RADIO E MODULI VOCALI
 window.SAAS_OFFER_DETAILS = {
-    // 🤖 NEXUSAI: CHATBOT SU SITI ESISTENTI
+    // 📺 FF RADIO TV: SMART TV WHITE-LABEL
+    radio_tv: {
+        badge: "FF Radio TV • Canale Smart TV White-Label",
+        title: "Cosa Comprende il Tuo Canale Smart TV",
+        desc: "Il canale musicale e visivo personalizzato per il tuo locale: intrattiene i clienti, promuove le tue offerte a schermo e abbatte i costi SIAE/SCF.",
+        anchorPrice: 350,
+        discountText: "Abbonamento Mensile Senza Vincoli",
+        isRecurring: true,
+        periodText: "al mese • disdici quando vuoi",
+        cadenceLabel: "/mese",
+        defaultPrice: 79,
+        items: [
+            { icon: "fa-tv", color: "text-amber-400", title: "Canale Smart TV Personalizzato con Tuo Logo", desc: "Sostituisce la TV spenta o i video generici con il tuo palinsesto brandizzato su qualsiasi Smart TV o Fire Stick.", val: "€ 150" },
+            { icon: "fa-shield-halved", color: "text-emerald-400", title: "Modalità Musica 100% Zero Costi SIAE / SCF", desc: "Flusso audio d'atmosfera certificato royalty-free (oppure catalogo commerciale completo a scelta).", val: "€ 90" },
+            { icon: "fa-bullhorn", color: "text-cyan-400", title: "Card Promozionali, Meteo & QR Code a Schermo", desc: "Mostra automaticamente le tue offerte del giorno, eventi, Wi-Fi o menu QR tra un brano e l'altro.", val: "€ 60" },
+            { icon: "fa-sliders", color: "text-purple-400", title: "Regia Cloud Remota senza PC o Decoder", desc: "Nessun hardware proprietario da acquistare: aggiornamenti grafici e avvisi gestiti istantaneamente da remoto.", val: "€ 50" }
+        ],
+        ctaText: "Attiva il Canale FF Radio TV"
+    },
+
+    // 📢 FF RADIO SPOT: CAMPAGNA SPOT NETWORK H24
+    radio_spot: {
+        badge: "FF Radio Live • Campagna Spot Network H24",
+        title: "Cosa Comprende la Campagna Radio & TV Spot",
+        desc: "La tua attività in onda H24 con spot audio e banner visivo su YouTube, app radio internazionali e Smart TV dei locali partner.",
+        anchorPrice: 290,
+        discountText: "Abbonamento Mensile Senza Vincoli",
+        isRecurring: true,
+        periodText: "al mese • disdici quando vuoi",
+        cadenceLabel: "/mese",
+        defaultPrice: 49,
+        items: [
+            { icon: "fa-microphone-lines", color: "text-cyan-400", title: "Produzione & Messa in Onda Spot Audio H24", desc: "Rotazione programmata su tutto il palinsesto di FF Radio Live con voce professionale.", val: "€ 120" },
+            { icon: "fa-display", color: "text-amber-400", title: "Banner Grafico & QR Code in Diretta Video", desc: "Durante la messa in onda dello spot, il tuo brand appare a schermo su YouTube e sulle Smart TV dei locali.", val: "€ 90" },
+            { icon: "fa-globe", color: "text-emerald-400", title: "Distribuzione Multi-Piattaforma Certificata", desc: "Presenza simultanea su TuneIn, Streema, myTuner, radio.net, player web e circuito Smart TV.", val: "€ 80" }
+        ],
+        ctaText: "Attiva la Campagna Spot H24"
+    },
+
+    // 🎓 SUPERPROF
+    superprof: {
+        badge: "SuperProf • AI Didattica & Inclusione",
+        title: "Cosa Comprende la Suite SuperProf",
+        desc: "La piattaforma per docenti che compila PDP/PEI L. 170/2010 in 60s, genera verifiche anti-copia e corregge compiti con Vision AI.",
+        anchorPrice: 190,
+        discountText: "Pacchetto Crediti Anno Scolastico",
+        isRecurring: false,
+        periodText: "una tantum • nessuna scadenza mensile",
+        cadenceLabel: "",
+        defaultPrice: 49,
+        items: [
+            { icon: "fa-file-word", color: "text-indigo-400", title: "PDP & PEI Wizard Conforme L. 170/2010", desc: "Esporta in Word (.doc) bozze complete partendo dalla diagnosi DSA/BES in 60 secondi.", val: "€ 70" },
+            { icon: "fa-camera", color: "text-emerald-400", title: "Snap-to-Grade (Vision OCR Compiti)", desc: "Scatta una foto alla verifica a penna dal telefono e ottieni voto, errori riga per riga e giudizio.", val: "€ 60" },
+            { icon: "fa-copy", color: "text-amber-400", title: "Verifiche Parametriche Anti-Copia (Fila A/B/C)", desc: "Genera varianti con numeri/tracce sfalsate e versione guidata DSA pronta per la stampa.", val: "€ 60" }
+        ],
+        ctaText: "Attiva SuperProf"
+    },
+
+    // 🤖 NEXUSAI
     nexus: {
         badge: "NexusAI • Agente Venditore & Receptionist H24",
         title: "Cosa Comprende l'Attivazione di NexusAI Pro",
@@ -165,7 +225,7 @@ window.SAAS_OFFER_DETAILS = {
         ctaText: "Attiva NexusAI Pro per il Tuo Sito"
     },
 
-    // 🍽️ ELENA AI: HOSTESS VOCALE RISTORANTI
+    // 🍽️ ELENA AI
     elena: {
         badge: "Presidio Telefonico Sala & Ricevimento Tavoli",
         title: "Cosa Comprende Elena AI PRO",
@@ -185,7 +245,7 @@ window.SAAS_OFFER_DETAILS = {
         ctaText: "Attiva Elena PRO per il Ristorante"
     },
 
-    // 🚀 VITTORIA AI: CENTRALINO AGENZIE B2B
+    // 🚀 VITTORIA AI
     vittoria: {
         badge: "Centralino Esecutivo & Qualifica Lead B2B",
         title: "Cosa Comprende Vittoria AI PRO",
@@ -205,7 +265,7 @@ window.SAAS_OFFER_DETAILS = {
         ctaText: "Attiva Vittoria PRO per l'Agenzia"
     },
 
-    // 🌐 SITEENGINE PRO (SITI WEB COMPLETI)
+    // 🌐 SITEENGINE PRO
     html: {
         badge: "Pacchetto Sito Web d'Autore",
         title: "Cosa Comprende la Licenza Definitiva",
