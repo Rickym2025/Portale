@@ -10,6 +10,16 @@ let imagesArray = [];
 let currentActiveTemplate = null;
 let isAdminViewer = false;
 
+function isRecurringOffer(type, offer, data) {
+    if (type === 'radio_tv' && (data?.title || '').toLowerCase().includes('setup')) {
+        return false;
+    }
+    return Boolean(
+        offer?.isRecurring ||
+        ['nexus', 'dentis', 'lexis', 'radar', 'aura', 'ares', 'elena', 'vittoria', 'radio_tv', 'radio_spot'].includes(type)
+    );
+}
+
 // 🔒 GENERATORE FILIGRANA IBRIDA (9% OPACITÀ - CHIARO & SCURO)
 function generateWatermarks(containerId, count) {
     const layer = document.getElementById(containerId);
@@ -77,7 +87,6 @@ function switchPreviewMode(mode) {
         if (btnExp) btnExp.className = "px-3 py-1.5 rounded-lg text-xs font-bold bg-purple-600 text-white transition whitespace-nowrap";
         if (btnWeb) btnWeb.className = "px-3 py-1.5 rounded-lg text-xs font-bold text-zinc-400 hover:text-white transition whitespace-nowrap";
     } else {
-        // Se non c'è un sito web reale valido (o se c'è un numero di telefono), ricarica l'Experience page
         const rawSite = videoData.client_phone || '';
         const isValidUrl = rawSite.startsWith('http://') || rawSite.startsWith('https://');
         
@@ -121,13 +130,13 @@ function openOfferModal() {
         if (anchorEl) anchorEl.innerText = `Valore: € ${computedAnchor.toLocaleString('it-IT')}`;
         if (discountEl) discountEl.innerText = offer.discountText;
 
-        const isRecurring = offer.isRecurring || ['nexus', 'dentis', 'lexis', 'radar', 'aura', 'ares'].includes(type);
-        const defaultSaasPrice = isRecurring ? (offer.defaultPrice || 99) : 400;
+        const isRecurring = isRecurringOffer(type, offer, videoData);
+        const defaultSaasPrice = isRecurring ? (offer.defaultPrice || 99) : (offer.defaultPrice || 400);
         const priceVal = parseFloat(videoData?.price_euro || defaultSaasPrice);
         const formattedPrice = priceVal % 1 === 0 ? parseInt(priceVal) : priceVal.toFixed(2);
 
-        const cadenceLabel = offer.cadenceLabel || (isRecurring ? '/mese' : '');
-        const periodText = offer.periodText || (isRecurring ? 'al mese • disdici quando vuoi' : 'una tantum • sblocco ufficiale');
+        const cadenceLabel = isRecurring ? (offer.cadenceLabel || '/mese') : '';
+        const periodText = isRecurring ? (offer.periodText || 'al mese • disdici quando vuoi') : 'una tantum • sblocco ufficiale';
 
         if (priceModalEl) priceModalEl.innerText = `€ ${formattedPrice}`;
         if (periodModalEl) periodModalEl.innerText = periodText;
@@ -242,7 +251,6 @@ function openFullscreenWebsite() {
             iframe.src = `${cleanUrl}?template_id=${currentActiveTemplate}&_t=${Date.now()}`;
 
         } else if (type === 'experience') {
-            // Elimina il selettore duale rotto: mostra solo la Experience Page pulita
             if (experienceSwitcher) experienceSwitcher.classList.add('hidden');
             iframe.src = `${demoUrl}?_t=${Date.now()}`;
         } else {
@@ -251,7 +259,9 @@ function openFullscreenWebsite() {
                 contextBadge.classList.add('flex');
                 
                 const icons = { 
-                    concierge: "🏨", dentis: "🦷", lexis: "⚖️", locanda: "🍽️", 
+                    radio_tv: "📺", radio_spot: "📢", superprof: "🎓",
+                    elena: "🍽️", vittoria: "🚀", concierge: "🏨", 
+                    dentis: "🦷", lexis: "⚖️", locanda: "🍕", 
                     radar: "🏎️", forma_materia: "🏛️", aura: "📡", eternia: "🕊️", 
                     love: "💍", ares: "🏋️", nexus: "🤖", free_energy: "☀️", 
                     social: "📊", omniastudio: "💼", velomotion: "⚡", ff: "🎵" 
@@ -300,8 +310,8 @@ function updatePriceButtons() {
         ? window.SAAS_OFFER_DETAILS[type] 
         : (window.SAAS_OFFER_DETAILS?.html || null);
 
-    const isRecurring = offer?.isRecurring || ['nexus', 'dentis', 'lexis', 'radar', 'aura', 'ares'].includes(type);
-    const defaultPrice = isRecurring ? (offer?.defaultPrice || 99) : 400;
+    const isRecurring = isRecurringOffer(type, offer, videoData);
+    const defaultPrice = isRecurring ? (offer?.defaultPrice || 99) : (offer?.defaultPrice || 400);
 
     const priceVal = parseFloat(videoData.price_euro || defaultPrice);
     const formattedPrice = priceVal % 1 === 0 ? parseInt(priceVal) : priceVal.toFixed(2);
@@ -386,8 +396,8 @@ async function handleAction() {
 
         const type = videoData.portal_type || 'siteengine';
         const offer = (window.SAAS_OFFER_DETAILS && window.SAAS_OFFER_DETAILS[type]) ? window.SAAS_OFFER_DETAILS[type] : null;
-        const isRecurring = offer?.isRecurring || ['nexus', 'dentis', 'lexis', 'radar', 'aura', 'ares'].includes(type);
-        const fallbackPrice = isRecurring ? 99 : 400;
+        const isRecurring = isRecurringOffer(type, offer, videoData);
+        const fallbackPrice = isRecurring ? (offer?.defaultPrice || 99) : (offer?.defaultPrice || 400);
         const finalPrice = parseFloat(videoData.price_euro || fallbackPrice);
 
         try {
@@ -399,6 +409,7 @@ async function handleAction() {
                     email: videoData.client_email || "cliente@rmstudio.app",
                     title: videoData.title || "Sblocco Servizio Definitivo",
                     price: finalPrice,
+                    mode: isRecurring ? "subscription" : "payment",
                     origin: window.location.origin,
                     portal_type: type
                 })
@@ -433,7 +444,6 @@ window.addEventListener('DOMContentLoaded', async () => {
     generateWatermarks('overlay-watermark', 24);
     await loadOrbitalEcosystem();
 
-    // Calcolo Scadenza a 10 Giorni da oggi
     const deadlineDate = new Date(Date.now() + 10 * 24 * 60 * 60 * 1000);
     const deadlineFormatted = deadlineDate.toLocaleDateString('it-IT', { day: 'numeric', month: 'long' });
     const scarcityEl = document.getElementById('modal-scarcity-text');
@@ -447,7 +457,6 @@ window.addEventListener('DOMContentLoaded', async () => {
 
     if (!id) return alert("ID progetto non valido");
 
-    // Se admin, mostra il badge e salta il tracciamento visite
     if (isAdminViewer) {
         const indicator = document.getElementById('admin-indicator-bar');
         if (indicator) {
@@ -487,14 +496,13 @@ window.addEventListener('DOMContentLoaded', async () => {
 
     const type = data.portal_type || 'html';
     const offer = (window.SAAS_OFFER_DETAILS && window.SAAS_OFFER_DETAILS[type]) ? window.SAAS_OFFER_DETAILS[type] : null;
-    const isRecurring = offer?.isRecurring || ['nexus', 'dentis', 'lexis', 'radar', 'aura', 'ares'].includes(type);
-    const defaultPrice = isRecurring ? (offer?.defaultPrice || 99) : 400;
+    const isRecurring = isRecurringOffer(type, offer, data);
+    const defaultPrice = isRecurring ? (offer?.defaultPrice || 99) : (offer?.defaultPrice || 400);
 
     const priceVal = parseFloat(data.price_euro || defaultPrice);
     const formattedPrice = priceVal % 1 === 0 ? parseInt(priceVal) : priceVal.toFixed(2);
     document.getElementById('header-price-display').innerText = `€ ${formattedPrice}`;
     
-    // Rilevamento unificato e protetto di qualsiasi contenuto video (Vision, Video MP4 o Cloudflare R2)
     const isVideoFile = data.content_url && (
         data.content_url.endsWith('.mp4') || 
         data.content_url.includes('.mp4') || 
