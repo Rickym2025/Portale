@@ -35,10 +35,12 @@
         <form id="stripe-form" onsubmit="generateStripeLink(event)" class="p-6 rounded-3xl bg-[#0b0b0f] border border-zinc-900 space-y-5 shadow-2xl">
             
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <!-- SELEZIONE SAAS (24 OPZIONI) -->
+                <!-- SELEZIONE SAAS (26 OPZIONI) -->
                 <div>
                     <label class="block text-xs font-bold text-gray-300 uppercase tracking-wider mb-1.5">1. Progetto SaaS *</label>
                     <select id="sel-progetto" onchange="autoFillPresets()" class="w-full bg-[#15151e] border border-zinc-800 rounded-xl p-3 text-sm text-white font-bold outline-none focus:border-purple-500">
+                        <option value="FF Radio TV">📺 FF Radio TV (Smart TV White-Label)</option>
+                        <option value="FF Radio Spot">📢 FF Radio Spot (Network H24)</option>
                         <option value="SuperProf" selected>🎓 SuperProf (Docenti &amp; Didattica)</option>
                         <option value="Nexus">🤖 NexusAI (Sales Overlay)</option>
                         <option value="Elena">🍽️ Elena AI (Hostess Ristoranti H24)</option>
@@ -69,20 +71,16 @@
                 <!-- PRESET RAPIDI O PREZZO LIBERO -->
                 <div>
                     <label class="block text-xs font-bold text-gray-300 uppercase tracking-wider mb-1.5">2. Pacchetto Predefinito</label>
-                    <select id="sel-preset" onchange="applyPreset()" class="w-full bg-[#15151e] border border-zinc-800 rounded-xl p-3 text-sm text-white font-semibold outline-none focus:border-purple-500">
-                        <!-- Popolato dinamicamente via JS -->
-                    </select>
+                    <select id="sel-preset" onchange="applyPreset()" class="w-full bg-[#15151e] border border-zinc-800 rounded-xl p-3 text-sm text-white font-semibold outline-none focus:border-purple-500"></select>
                 </div>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <!-- TITOLO SCONTRINO / RICEVUTA -->
                 <div class="sm:col-span-2">
                     <label class="block text-xs font-bold text-gray-300 uppercase tracking-wider mb-1.5">Titolo Prodotto (Visibile su Ricevuta Stripe) *</label>
                     <input type="text" id="inp-title" required value="SuperProf - Anno Scolastico Pro (1.000 Crediti)" class="w-full bg-[#15151e] border border-zinc-800 rounded-xl p-3 text-sm text-white font-bold outline-none focus:border-purple-500">
                 </div>
 
-                <!-- IMPORTO EURO -->
                 <div>
                     <label class="block text-xs font-bold text-gray-300 uppercase tracking-wider mb-1.5">Prezzo (€) *</label>
                     <input type="number" step="0.01" id="inp-price" required value="49.00" class="w-full bg-[#15151e] border border-zinc-800 rounded-xl p-3 text-base text-amber-400 font-extrabold outline-none focus:border-purple-500 font-mono">
@@ -90,20 +88,17 @@
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <!-- EMAIL CLIENTE -->
                 <div>
                     <label class="block text-xs font-bold text-gray-300 uppercase tracking-wider mb-1.5">Email Cliente / Lead / Docente</label>
                     <input type="email" id="inp-email" placeholder="cliente@azienda.it" class="w-full bg-[#15151e] border border-zinc-800 rounded-xl p-3 text-sm text-white outline-none focus:border-purple-500 font-mono">
                 </div>
 
-                <!-- ID PROGETTO / SLUG -->
                 <div>
                     <label class="block text-xs font-bold text-gray-300 uppercase tracking-wider mb-1.5">ID Progetto / Slug Attività</label>
                     <input type="text" id="inp-agency" placeholder="es. prof-rossi / agenzia-damare" class="w-full bg-[#15151e] border border-zinc-800 rounded-xl p-3 text-sm text-white outline-none focus:border-purple-500 font-mono">
                 </div>
             </div>
 
-            <!-- TASTO GENERAZIONE -->
             <button type="submit" id="btn-submit" class="w-full py-4 rounded-2xl bg-gradient-to-r from-amber-500 via-orange-500 to-amber-500 hover:opacity-90 text-black font-black text-sm uppercase tracking-wider shadow-lg transition-all active:scale-[0.98]">
                 ⚡ Genera Link Checkout Stripe Immediato
             </button>
@@ -136,6 +131,17 @@
 
     <script>
         const PRESETS = {
+            "FF Radio TV": [
+                { val: "49|FF Radio TV - Start (Attesa & Negozi Zero SIAE)|start", label: "Start (€49/m)" },
+                { val: "79|FF Radio TV - Business (Bar & Ristoranti)|business", label: "Business (€79/m)" },
+                { val: "119|FF Radio TV - Fitness (Palestre & Corsi)|fitness", label: "Fitness (€119/m)" },
+                { val: "99|FF Radio TV - Setup Chiavi in Mano|setup", label: "Setup Una Tantum (€99)" }
+            ],
+            "FF Radio Spot": [
+                { val: "29|FF Radio Live - Spot Start (~150 passaggi)|starter", label: "Spot Start (€29/m)" },
+                { val: "49|FF Radio Live - Spot Pro (~400 passaggi H24)|pro", label: "Spot Pro (€49/m)" },
+                { val: "99|FF Radio Live - Main Sponsor Network H24|sponsor", label: "Main Sponsor (€99/m)" }
+            ],
             SuperProf: [
                 { val: "19|SuperProf - Starter Prof (250 Crediti)|starter", label: "Starter Prof (€19)" },
                 { val: "49|SuperProf - Anno Scolastico Pro (1.000 Crediti)|pro", label: "Anno Scolastico Pro (€49)" },
@@ -292,7 +298,15 @@
             let originUrl = "https://portale.rmstudio.app";
             let portalType = "html";
 
-            if (prog === 'SuperProf') {
+            if (prog === 'FF Radio TV') {
+                originUrl = 'https://radio.rmstudio.app';
+                portalType = 'radio_tv';
+            }
+            else if (prog === 'FF Radio Spot') {
+                originUrl = 'https://radio.rmstudio.app';
+                portalType = 'radio_spot';
+            }
+            else if (prog === 'SuperProf') {
                 originUrl = 'https://superprof.rmstudio.app';
                 portalType = 'superprof';
             }
@@ -393,14 +407,23 @@
                 portalType = prog.toLowerCase().replace(/\s+/g, '_'); 
             }
 
+            const isSubscription = (
+                (portalType === 'radio_tv' && ricarica_tipo !== 'setup') ||
+                portalType === 'radio_spot' ||
+                ['nexus', 'elena', 'vittoria', 'dentis', 'lexis', 'radar', 'ares'].includes(portalType) ||
+                (portalType === 'aura' && ricarica_tipo !== 'pass_viaggio')
+            );
+
             try {
                 const res = await fetch("https://n8n.rmstudio.app/webhook/crea-sessione-stripe", {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({
+                        progetto: prog,
                         email: email,
                         price: price,
                         title: title,
+                        mode: isSubscription ? "subscription" : "payment",
                         project_id: agency || "direct-checkout",
                         portal_type: portalType,
                         origin: originUrl,
