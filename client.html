@@ -97,6 +97,21 @@
         const SAFE_FALLBACK_THUMB = "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=800&q=80";
 
         const SAAS_DESCRIPTIONS = {
+            radio_tv: {
+                desc: "Canale Smart TV brandizzato con il tuo logo, meteo locale, card promozionali delle offerte e musica in modalità 100% Zero Costi SIAE/SCF.",
+                badge: "📺 Smart TV White-Label",
+                thumb: "https://images.unsplash.com/photo-1593359677879-a4bb92f829d1?auto=format&fit=crop&w=800&q=80"
+            },
+            radio_spot: {
+                desc: "Campagna promozionale H24 con spot audio e banner grafico in diretta su YouTube, directory radio internazionali e rete Smart TV.",
+                badge: "📢 Radio &amp; TV Spot H24",
+                thumb: "https://images.unsplash.com/photo-1478737270239-2f02b77fc618?auto=format&fit=crop&w=800&q=80"
+            },
+            superprof: {
+                desc: "Piattaforma AI per docenti: genera PDP e PEI (L. 170/2010) in 60 secondi, verifiche anti-copia Fila A/B/C e correzione compiti con foto.",
+                badge: "🎓 AI Didattica",
+                thumb: "https://images.unsplash.com/photo-1503676260728-1c00da094a0b?auto=format&fit=crop&w=800&q=80"
+            },
             vision: { 
                 desc: "Generazione video UGC con modelli virtuali iper-realistici per campagne social ad alta conversione.", 
                 badge: "🎬 Video UGC AI", 
@@ -244,7 +259,6 @@
             }
 
             try {
-                // Recupera tutte le proposte associate a questa email
                 const { data, error } = await client
                     .from('portal_videos')
                     .select('*')
@@ -259,8 +273,6 @@
                     return;
                 }
 
-                // ─── 👁️ TRACCIAMENTO AUTOMATICO REALE DELLE VISITE SUL PORTALE S2 ───
-                // Se non è un admin a guardare, aggiorna all'istante lo stato su Supabase S2
                 if (!isAdmin) {
                     data.forEach(async (p) => {
                         const currentViews = parseInt(p.views_count, 10) || 0;
@@ -283,6 +295,7 @@
 
                 data.forEach(p => {
                     const price = parseFloat(p.price_euro || 0);
+                    const formattedPrice = price % 1 === 0 ? price.toFixed(0) : price.toFixed(2);
                     const isPaid = p.is_paid === true || p.is_paid === "true";
                     const viewUrl = `view.html?id=${p.id}`;
                     const typeKey = (p.portal_type || 'html').toLowerCase();
@@ -332,7 +345,7 @@
                             <div class="pt-4 border-t border-white/5 flex items-center justify-between gap-3">
                                 <div>
                                     <span class="text-[10px] font-mono text-zinc-500 uppercase block font-bold">Investimento</span>
-                                    <span class="font-mono font-black text-amber-400 text-base">€${price.toFixed(0)}</span>
+                                    <span class="font-mono font-black text-amber-400 text-base">€${formattedPrice}</span>
                                 </div>
                                 <a href="${viewUrl}" target="_blank" class="bg-gradient-to-r from-purple-600 to-indigo-600 hover:brightness-110 text-white font-extrabold px-6 py-3 rounded-xl text-xs uppercase tracking-wider transition shadow-lg shadow-purple-600/25 flex items-center gap-2 cursor-pointer">
                                     <span>${isPaid ? 'Visita Live' : 'Apri Anteprima'}</span>
