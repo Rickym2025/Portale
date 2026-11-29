@@ -1,10 +1,9 @@
-// js/app.js - Master Command Center Controller (Completo al 100% & Gestione Piani Dinamici per 24 SaaS)
+// js/app.js - Master Command Center Controller (Completo al 100% & Gestione Piani Dinamici per 26 Prodotti)
 
 window.allProjects = [];
 window.sheetPendingRestaurants = [];
 window.loadMasterData = loadMasterData;
 
-// 🗜️ GESTIONE DENSITÀ TABELLA (COMPATTA VS ESPANSA)
 window.currentDensity = localStorage.getItem('portal_density') || 'compact';
 
 function toggleDensity() {
@@ -31,7 +30,6 @@ function updateDensityButtonUI() {
     }
 }
 
-// 1. CARICAMENTO DATI DA SUPABASE (S2 PORTALE)
 async function loadMasterData() {
     try {
         const data = await fetchSupabaseProjects();
@@ -44,7 +42,6 @@ async function loadMasterData() {
     }
 }
 
-// 2. RECUPERO RISTORANTI DA FOGLIO GOOGLE (EXPERIENCE)
 async function fetchPendingRestaurantsFromSheet() {
     const select = document.getElementById('c-sheet-restaurant');
     if (!select) return;
@@ -78,8 +75,27 @@ function onRestaurantSelectedFromSheet() {
     document.getElementById('c-price').value = 350;
 }
 
-// 3. MATRICE PIANI & CONFIGURAZIONE UFFICIALE DEI 24 PRODOTTI (MASTER BRAIN)
+// 3. MATRICE PIANI & CONFIGURAZIONE UFFICIALE DEI 26 PRODOTTI
 const SAAS_CONFIG = {
+    radio_tv: {
+        url: "https://radio.rmstudio.app/tv?locale=damare&autostart=1",
+        label: "Link Smart TV Locale o Codice Slug",
+        plans: [
+            { id: "business", price: 79, title: "FF Radio TV • Piano Business (€79/m)", label: "Business — €79.00/mese (Bar & Ristoranti, Più Scelto)" },
+            { id: "start", price: 49, title: "FF Radio TV • Piano Start (€49/m)", label: "Start — €49.00/mese (Attesa & Negozi, Zero SIAE)" },
+            { id: "fitness", price: 119, title: "FF Radio TV • Piano Fitness (€119/m)", label: "Fitness — €119.00/mese (Palestre & Corsi Live)" },
+            { id: "setup", price: 99, title: "FF Radio TV • Setup Chiavi in Mano", label: "Setup Una Tantum — €99.00" }
+        ]
+    },
+    radio_spot: {
+        url: "https://radio.rmstudio.app/ascolta",
+        label: "Sito Web Sponsor / Spot",
+        plans: [
+            { id: "pro", price: 49, title: "FF Radio Live • Spot Pro H24 (€49/m)", label: "Spot Pro — €49.00/mese (~400 passaggi, Più Scelto)" },
+            { id: "starter", price: 29, title: "FF Radio Live • Spot Start (~150 passaggi)", label: "Spot Start — €29.00/mese (~150 passaggi)" },
+            { id: "sponsor", price: 99, title: "FF Radio Live • Main Sponsor Network (€99/m)", label: "Main Sponsor — €99.00/mese (Alta Rotazione H24)" }
+        ]
+    },
     superprof: {
         url: "https://superprof.rmstudio.app",
         label: "Sito Web / Piattaforma Docente (opzionale)",
@@ -304,7 +320,6 @@ const SAAS_CONFIG = {
     }
 };
 
-// 4. AGGIORNAMENTO DINAMICO CAMPI MODALE
 function toggleModalFields() {
     const t = document.getElementById('c-type').value;
     const planSelect = document.getElementById('c-plan');
@@ -337,7 +352,6 @@ function toggleModalFields() {
     if (linkBox) linkBox.classList.toggle('hidden', isFile);
 }
 
-// 🎯 REAZIONE AL CAMBIO DEL PIANO SELEZIONATO
 function onPlanSelected() {
     const planSelect = document.getElementById('c-plan');
     const titleInput = document.getElementById('c-title');
@@ -353,7 +367,6 @@ function onPlanSelected() {
     }
 }
 
-// 🗓️ CALCOLO GIORNI SOLARI REALE (OGGI, IERI, X GG FA)
 function getDaysAgo(dateStr) {
     if (!dateStr) return "";
     const d = new Date(dateStr);
@@ -379,7 +392,6 @@ function toggleSidebar() {
     localStorage.setItem('sidebar_collapsed', isCol ? 'true' : 'false');
 }
 
-// 🎯 DEBOUNCE FILTRI
 let _filterTimer = null;
 function debouncedFilters() {
     clearTimeout(_filterTimer);
@@ -387,7 +399,6 @@ function debouncedFilters() {
 }
 window.debouncedFilters = debouncedFilters;
 
-// 🎯 APPLICAZIONE FILTRI
 function applyFilters() {
     const fType = document.getElementById('filter-type')?.value || 'all';
     const fName = (document.getElementById('filter-name')?.value || '').toLowerCase().trim();
@@ -411,7 +422,6 @@ function applyFilters() {
     renderMasterTable(filtered);
 }
 
-// 🎯 GESTIONE RESET VISITE & STATO LETTURA SENZA REFETCH
 async function handleViewsChange(id, value) {
     const count = parseInt(value, 10);
     const validCount = isNaN(count) || count < 0 ? 0 : count;
@@ -432,7 +442,6 @@ async function handleViewsChange(id, value) {
     }
 }
 
-// 🎯 GESTIONE UNIFICATA CHECKBOX OUTREACH SENZA REFETCH
 async function handleOutreachToggle(id, isChecked) {
     const proj = (window.allProjects || []).find(p => p.id === id);
     if (proj) {
@@ -449,8 +458,9 @@ async function handleOutreachToggle(id, isChecked) {
     }
 }
 
-// 🏷️ BADGES ESTRATTI FUORI DA RENDERMASTER TABLE
 const SAAS_BADGES = {
+    radio_tv: `<span class="bg-amber-500/15 text-amber-300 border border-amber-500/30 text-[9px] font-bold px-2 py-0.5 rounded-full uppercase whitespace-nowrap inline-flex items-center gap-1">📺 radio tv</span>`,
+    radio_spot: `<span class="bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 text-[9px] font-bold px-2 py-0.5 rounded-full uppercase whitespace-nowrap inline-flex items-center gap-1">📢 radio spot</span>`,
     superprof: `<span class="bg-indigo-500/15 text-indigo-300 border border-indigo-500/30 text-[9px] font-bold px-2 py-0.5 rounded-full uppercase whitespace-nowrap inline-flex items-center gap-1">🎓 superprof</span>`,
     concierge: `<span class="bg-orange-500/15 text-orange-300 border border-orange-500/30 text-[9px] font-bold px-2 py-0.5 rounded-full uppercase whitespace-nowrap inline-flex items-center gap-1">🏨 concierge</span>`,
     dentis: `<span class="bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 text-[9px] font-bold px-2 py-0.5 rounded-full uppercase whitespace-nowrap inline-flex items-center gap-1">🦷 dentis</span>`,
@@ -478,7 +488,6 @@ const SAAS_BADGES = {
     ff: `<span class="bg-purple-500/15 text-purple-300 border border-purple-500/30 text-[9px] font-bold px-2 py-0.5 rounded-full uppercase whitespace-nowrap inline-flex items-center gap-1">🎵 ff</span>`
 };
 
-// 🔨 COSTRUTTORE RIGA ISOLATO AD ALTA VELOCITÀ
 function buildRow(p, isCompact, cellPadding) {
     const tr = document.createElement('tr');
     tr.className = `hover:bg-[#101015] border-b border-zinc-900/80 ${isCompact ? 'text-xs' : 'text-sm'}`;
@@ -585,7 +594,7 @@ function buildRow(p, isCompact, cellPadding) {
             </a>
         </td>
         <td class="${cellPadding}">
-            <input type="number" value="${p.price_euro || 0}" onchange="updateSupabaseField('${p.id}', 'price_euro', this.value)" class="w-14 bg-[#15151a] border border-zinc-800 rounded-lg p-1 text-center font-bold text-purple-400 focus:border-purple-500 text-xs font-mono">
+            <input type="number" step="0.01" value="${p.price_euro || 0}" onchange="updateSupabaseField('${p.id}', 'price_euro', this.value)" class="w-14 bg-[#15151a] border border-zinc-800 rounded-lg p-1 text-center font-bold text-purple-400 focus:border-purple-500 text-xs font-mono">
         </td>
         <td class="${cellPadding} text-center">
             <input type="number" value="${views}" min="0" onchange="handleViewsChange('${p.id}', this.value)" class="w-11 bg-[#15151a] border border-zinc-800 rounded-lg p-1 text-center font-bold text-blue-400 focus:border-purple-500 text-xs font-mono cursor-pointer" title="Modifica visite (imposta 0 per resettare)">
@@ -618,7 +627,6 @@ function buildRow(p, isCompact, cellPadding) {
     return tr;
 }
 
-// ⚡ RENDERING PROGRESSIVO A BLOCCHI CON CHUNKING
 function renderMasterTable(data) {
     let rev = 0, paidCount = 0, total = data.length;
     data.forEach(p => {
@@ -679,7 +687,6 @@ function openClientDashboardModal(email) {
     window.open(`client.html?email=${encodeURIComponent(email)}`, '_blank');
 }
 
-// 🎯 CLOSING PITCH MODAL (VIP) - ZERO STALKER
 function openClosingPitchModal(projectId) {
     const project = window.allProjects.find(p => p.id === projectId);
     if (!project) return;
@@ -690,7 +697,11 @@ function openClosingPitchModal(projectId) {
     const phone = project.client_phone ? project.client_phone.replace(/\D/g, '') : '';
 
     let text = "";
-    if (project.portal_type === 'ff') {
+    if (project.portal_type === 'radio_tv') {
+        text = `Ciao ${name}! 👋\n\nHo visto che avete avuto modo di esplorare l'anteprima della Smart TV personalizzata per ${title}.\n\nVi confermiamo che il canale è già pronto e configurato con il vostro logo, meteo e card promozionali, con la possibilità di scegliere tra la modalità **100% Zero Costi SIAE/SCF** o il catalogo completo.\n\nPotete attivare il vostro abbonamento mensile senza vincoli direttamente da qui:\n${portalUrl}\n\nRestiamo a disposizione per qualsiasi supporto!`;
+    } else if (project.portal_type === 'radio_spot') {
+        text = `Ciao ${name}! 👋\n\nIn merito alla campagna promozionale su FF Radio Live per ${title}, vi confermiamo che possiamo mandare in onda il vostro spot audio H24 con banner a schermo su YouTube, TuneIn, Streema, myTuner, radio.net e su tutta la nostra rete Smart TV!\n\nPotete attivare la campagna direttamente da questo link:\n${portalUrl}\n\nRestiamo a disposizione!`;
+    } else if (project.portal_type === 'ff') {
         const teamClean = name.replace(/^inno\s+/i, '').trim();
         text = `Ciao ${teamClean}! 👋\n\nSiamo Riccardo e Fausto di FF Edizioni (Ariano nel Polesine).\n\nIn merito alla bozza dell'Inno per la ${teamClean}, ci tenevamo a confermarvi che la proposta include la fornitura completa dei master audio WAV e MP3 in alta definizione, le basi musicali senza voce per lo stadio e la licenza d'uso ufficiale per le partite e tutti i vostri canali social senza scadenze.\n\nPotete sbloccare il pacchetto completo della squadra direttamente da qui:\n${portalUrl}\n\nRestiamo a disposizione per qualsiasi accordo o personalizzazione del testo. A presto e buon campionato!`;
     } else if (project.portal_type === 'superprof') {
@@ -744,7 +755,6 @@ async function togglePayment(id, current) {
     }
 }
 
-// 🗑️ ELIMINAZIONE COMPLETA SINCRONIZZATA TRAMITE N8N MASTER ROUTER
 async function handleDelete(id) {
     if (!confirm("Eliminare definitivamente questo record dal Portale e da tutti i database?")) return;
     try {
@@ -786,7 +796,6 @@ function closeCreationModal() {
     if (m) { m.classList.remove('flex'); m.classList.add('hidden'); }
 }
 
-// 5. SUBMIT FORM: DISPATCH UNIVERSALE SUI 24 SAAS
 async function handleCreateSubmit(e) {
     e.preventDefault();
     const btn = document.getElementById('c-btn');
@@ -806,7 +815,44 @@ async function handleCreateSubmit(e) {
     const fileInput = document.getElementById('c-file');
     const selectedFile = fileInput ? fileInput.files[0] : null;
 
-    // 🎓 SUPERPROF (AI DIDATTICA PER DOCENTI)
+    // 📺 FF RADIO TV (SMART TV WHITE-LABEL)
+    if (type === 'radio_tv') {
+        btn.innerText = "Registrazione Canale Radio TV...";
+        const cleanSlug = clientName.toLowerCase().replace(/[^a-z0-9_-]/g, '').replace(/-+/g, '-');
+        const tvUrl = siteUrl || `https://radio.rmstudio.app/tv?locale=${cleanSlug}&autostart=1`;
+        try {
+            await supabaseClient.from('portal_videos').insert([{
+                client_name: clientName, client_email: email, client_phone: phone,
+                title: titleVal || `FF Radio TV • ${clientName}`,
+                price_euro: price || 79, portal_type: "radio_tv", content_url: tvUrl,
+                is_paid: false, sent_at: new Date().toISOString(), first_email_sent: false, views_count: 0
+            }]);
+            alert(`✨ Canale Radio TV registrato per ${clientName}!\nLink Smart TV: ${tvUrl}`);
+            closeCreationModal(); loadMasterData();
+        } catch (err) { alert("⚠️ Errore salvataggio Radio TV: " + err.message); }
+        finally { btn.disabled = false; btn.innerText = orig; }
+        return;
+    }
+
+    // 📢 FF RADIO SPOT (NETWORK H24)
+    if (type === 'radio_spot') {
+        btn.innerText = "Registrazione Campagna Spot...";
+        const spotUrl = siteUrl || "https://radio.rmstudio.app/ascolta";
+        try {
+            await supabaseClient.from('portal_videos').insert([{
+                client_name: clientName, client_email: email, client_phone: phone,
+                title: titleVal || `FF Radio Live • Spot ${clientName}`,
+                price_euro: price || 49, portal_type: "radio_spot", content_url: spotUrl,
+                is_paid: false, sent_at: new Date().toISOString(), first_email_sent: false, views_count: 0
+            }]);
+            alert(`✨ Campagna Spot registrata per ${clientName}!`);
+            closeCreationModal(); loadMasterData();
+        } catch (err) { alert("⚠️ Errore salvataggio Radio Spot: " + err.message); }
+        finally { btn.disabled = false; btn.innerText = orig; }
+        return;
+    }
+
+    // 🎓 SUPERPROF
     if (type === 'superprof') {
         btn.innerText = "Registrazione Docente SuperProf...";
         const cleanEmail = email || `${slug}@istruzione.it`;
@@ -838,7 +884,7 @@ async function handleCreateSubmit(e) {
         return;
     }
 
-    // 🎬 VIDEO & VISION UGC (CLOUDFLARE R2)
+    // 🎬 VIDEO & VISION UGC
     if ((type === 'vision' || type === 'video') && selectedFile) {
         btn.innerText = "Caricamento video su Cloudflare R2 in corso...";
         
@@ -850,7 +896,6 @@ async function handleCreateSubmit(e) {
         const safeEmail = email || `${slug}@rmstudio.app`;
         formData.append('client_email', safeEmail);
         formData.append('email', safeEmail);
-        
         formData.append('client_phone', phone);
         formData.append('phone', phone);
         formData.append('portal_type', type);
@@ -1005,7 +1050,7 @@ async function handleCreateSubmit(e) {
         return;
     }
 
-    // 🎵 FF EDIZIONI (JINGLE O CANZONE INEDITA)
+    // 🎵 FF EDIZIONI
     if (type === 'ff') {
         btn.innerText = "Registrazione Brano FF Edizioni...";
         const cleanEmail = email || `${slug}@rmstudio.app`;
@@ -1068,7 +1113,7 @@ async function handleCreateSubmit(e) {
         return;
     }
 
-    // 🍷 EXPERIENCE (CON SUPPORTO UPLOAD MENU/VINI & VISION OCR)
+    // 🍷 EXPERIENCE
     if (type === 'experience') {
         btn.innerText = "Analisi Gastronomica & OCR (25s)...";
 
@@ -1134,7 +1179,6 @@ async function handleCreateSubmit(e) {
     finally { btn.disabled = false; btn.innerText = orig; }
 }
 
-// 6. INIZIALIZZAZIONE SIDEBAR RESIZER & CARICAMENTO AL DOMCONTENTLOADED
 document.addEventListener('DOMContentLoaded', () => {
     const sidebar = document.getElementById('sidebar');
     const resizer = document.getElementById('resizer');
